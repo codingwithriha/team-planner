@@ -36,3 +36,29 @@ export function saveTasks(space: Space, tasks: Task[]): void {
     throw new Error("Couldn't save to browser storage. Check that storage is enabled.");
   }
 }
+
+import type { Profile } from "@/types/task";
+const PROFILE_KEY = "team-planner:profile";
+export const DEFAULT_PROFILE: Profile = { name: "Alex Morgan", email: "alex@example.com", layout: "list" };
+
+export function loadProfile(): Profile {
+  if (typeof window === "undefined") return DEFAULT_PROFILE;
+  try {
+    const p: unknown = JSON.parse(window.localStorage.getItem(PROFILE_KEY) ?? "null");
+    if (typeof p === "object" && p !== null) {
+      const v = p as Record<string, unknown>;
+      return {
+        name: typeof v.name === "string" && v.name.trim() ? v.name : DEFAULT_PROFILE.name,
+        email: typeof v.email === "string" ? v.email : DEFAULT_PROFILE.email,
+        layout: v.layout === "board" ? "board" : "list",
+      };
+    }
+  } catch { /* fall through to defaults */ }
+  return DEFAULT_PROFILE;
+}
+export function saveProfile(profile: Profile): void {
+  try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch { throw new Error("Couldn't save settings."); }
+}
+export function clearAllData(): void {
+  (["personal", "team"] as const).forEach((s) => window.localStorage.removeItem(keyFor(s)));
+}

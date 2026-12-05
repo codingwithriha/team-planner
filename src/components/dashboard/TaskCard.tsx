@@ -1,4 +1,5 @@
 import { Calendar, Check, Lock, Pencil, Trash2 } from "lucide-react";
+import { dueInfo } from "@/lib/dates";
 import { can, denyMessage } from "@/lib/permissions";
 import { STATUSES, STATUS_LABEL, type Role, type Status, type Task } from "@/types/task";
 
@@ -22,6 +23,7 @@ interface Props {
 
 export default function TaskCard({ task, role, disabled, onStatus, onEdit, onDelete }: Props) {
   const done = task.status === "done";
+  const due = dueInfo(task.dueDate, done);
   const canStatus = can(role, "changeStatus"), canEdit = can(role, "edit"), canDelete = can(role, "delete");
   const btn = "grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
   return (
@@ -38,7 +40,10 @@ export default function TaskCard({ task, role, disabled, onStatus, onEdit, onDel
         </button>
         <div className="min-w-0">
           <p className={`break-words font-medium ${done ? "text-slate-400 line-through" : ""}`}>{task.title}</p>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500"><Calendar className="h-3.5 w-3.5" aria-hidden /> Due {formatDate(task.dueDate)}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+            <span className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" aria-hidden /> {formatDate(task.dueDate)}</span>
+            {due && <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${due.tone === "late" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>{due.label}</span>}
+          </p>
         </div>
       </div>
       <div className="flex items-center gap-2 pl-11 sm:pl-0">
